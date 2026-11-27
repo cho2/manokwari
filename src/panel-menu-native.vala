@@ -45,6 +45,7 @@ public class PanelMenuHTML : Gtk.Box {
     Gtk.ListBox app_list;        // used in search mode
     Gtk.Widget category_box;     // used in browse mode (default)
     Gtk.ScrolledWindow scroller; // shared container, swaps content
+    Gtk.Widget focus_sink;       // receives focus to clear it from search_entry
 
     private const string[,] CATEGORIES = {
         { "Accessories",      "Utility",            "applications-accessories"          },
@@ -347,10 +348,17 @@ public class PanelMenuHTML : Gtk.Box {
         apply_style ();
         get_style_context ().add_class ("manokwari-menu");
 
+        // Invisible widget that accepts focus -- used to move focus away
+        // from search_entry on hide so placeholder reappears on next open.
+        focus_sink = new Gtk.Button ();
+        focus_sink.set_no_show_all (true);
+        focus_sink.can_focus = true;
+        pack_start (focus_sink, false, false, 0);
         
         pack_start (make_section_label (_("Applications")), false, false, 0);
         
         pack_start (build_search (), false, false, 6);
+        search_entry.set_can_focus (false);
 
         scroller = new Gtk.ScrolledWindow (null, null);
         scroller.set_policy (Gtk.PolicyType.NEVER, Gtk.PolicyType.AUTOMATIC);
@@ -385,6 +393,11 @@ public class PanelMenuHTML : Gtk.Box {
         search_entry.margin_start = 10;
         search_entry.margin_end = 10;
         search_entry.search_changed.connect (populate_apps);
+        search_entry.button_press_event.connect (() => {
+            search_entry.set_can_focus (true);
+            search_entry.grab_focus ();
+            return false;
+        });
         return search_entry;
     }
 
@@ -596,10 +609,16 @@ public class PanelMenuHTML : Gtk.Box {
 
     public void triggerShowAnimation () {
         search_entry.text = "";
-        search_entry.grab_focus ();
+        search_entry.set_can_focus (false);
     }
 
     public void triggerHideAnimation () {
+        // Move focus to the sink widget so search_entry loses focus
+        // and its placeholder reappears correctly on next open,
+        // regardless of how the menu was closed (Escape, click outside,
+        // clicking an app, or the Lock button).
+        focus_sink.grab_focus ();
+        search_entry.set_can_focus (false);
     }
 
     public bool handleEsc () {
