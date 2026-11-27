@@ -173,26 +173,70 @@ sebelum tombol sesi di menu native benar-benar eksekusi aksinya.
       eksternal) di komponen panel. Tetap terbuka sebagai fitur baru yang
       disengaja di masa depan, bukan "revival".
 
-### 🔜 Milestone 5 — Uji Lintas-Distro & Stabilisasi (Berikutnya)
-Skup direvisi (sebelumnya "Leap dulu setelah Tumbleweed, Debian/Fedora belakangan"):
+### 🔜 Milestone 5 — Uji Lintas-Distro & Stabilisasi (Sedang berjalan)
+Skup (direvisi): Tumbleweed prioritas tinggi, Debian 13 sedang, Leap rendah (perlu
+revisit paket), Fedora di-drop. Uji nyata pertama di Tumbleweed (build dari source)
+menghasilkan daftar temuan kosmetik dan fungsi, dikerjakan bertahap di bawah.
 
-- [ ] **openSUSE Tumbleweed — prioritas tinggi.** Sudah build sukses di OBS
-      (Milestone 2), tapi belum ada uji fungsional end-to-end pakai session
-      Openbox+picom yang baru (Milestone 3) di mesin nyata — bukan cuma compile.
-- [ ] **Debian 13 — prioritas sedang.** Target baru, belum pernah disentuh sama
-      sekali. Perlu audit paket dari nol (nama paket Debian beda konvensi dari
-      openSUSE — expect drama serupa Milestone 1-2, tapi across-the-board
-      lebih established karena Debian jauh lebih tua/besar).
-- [ ] **openSUSE Leap — prioritas rendah, perlu revisit paket-paketnya.**
-      Dicek ulang (9 Sept 2026): `vala` masih belum ada paket resmi bahkan di
-      **Leap 16.1** yang baru rilis (bukan cuma 16.0 lagi) — situasi belum
-      berubah dari temuan awal Milestone 1. Tool
-      [osdiff](https://opensuse.github.io/osdiff/) (dari @cho2) berguna untuk
-      audit versi paket yang **sudah ada** di kedua sisi Tumbleweed/Leap, tapi
-      tidak menjawab soal paket yang hilang total seperti vala/gtk3 — itu tetap
-      perlu dicek manual satu-satu lewat software.opensuse.org. Audit penuh
-      ditunda sampai giliran Leap tiba (prioritas rendah).
-- [x] ~~Fedora~~ — **di-drop dari scope**, bukan ditunda.
+**Tahap 1 — selesai**
+- [x] Dialog konfirmasi Restart/Shutdown (`PanelEndSessionDialog`, countdown 10 dtk,
+      dipakai ulang dari Milestone 3). Logout dan Lock sengaja tanpa konfirmasi.
+- [x] Logo taskbar: rantai fallback nama icon-theme → file
+      `/usr/share/pixmaps/distribution-logos/square-hicolor.svg` (openSUSE) → `start-here`.
+      Terkonfirmasi tampil di Tumbleweed.
+
+**Tahap 2 — selesai**
+- [x] **Lock**: `org.freedesktop.login1.Session.Lock()` + `light-locker` (butuh LightDM).
+      Tiga penyebab berlapis ditemukan lewat log debug, bukan tebakan: (1) komit awal
+      hanya mengubah komentar `manokwari-session`, baris `light-locker &` tidak pernah
+      ditambahkan; (2) `--no-late-locking` perlu agar prompt tidak tertunda;
+      (3) menu memegang grab keyboard/pointer X11 sehingga light-locker gagal
+      (`AlreadyGrabbed`) → tombol Lock kini menutup menu dulu (`dismiss_requested`).
+- [x] **Wallpaper**: ternyata `gnome-settings-daemon` yang dihapus di Milestone 3 diam-diam
+      mengurus wallpaper. `nitrogen` dipakai sebagai pemilih gambar; `PanelDesktop`
+      membaca `~/.config/nitrogen/bg-saved.cfg` dan menggambar sendiri via Cairo
+      (cover/crop, `FileMonitor` untuk update langsung). Percobaan pertama (mengganti
+      type hint `DESKTOP`) menyebabkan layar hitam total dan sudah di-revert; type hint
+      `DESKTOP` dipertahankan karena picom memperlakukannya khusus.
+      Batasan: hanya baris `file=` pertama, tanpa per-monitor, mengabaikan `mode=`.
+      nitrogen tetap mencetak "UNKNOWN ROOT WINDOW TYPE" saat menerapkan gambar baru
+      (tidak berbahaya, tidak bisa disembunyikan dari sisi kita).
+
+**Tahap 3 — selesai (restyle menu mengikuti Manokwari pra-fork)**
+- [x] 3a: header avatar/nama/hostname dihapus; label seksi (Applications, Places &
+      Settings, Sessions); menu setinggi layar mulai tepat di bawah bar (akar masalah:
+      `set_resizable(false)` mengabaikan `get_preferred_height()`; `bar_height` masih
+      di-hardcode 24); font Aurulent Sans dipasang ke `datadir/fonts/manokwari` dengan
+      `fc-cache` di `%post`/`%postun`.
+- [x] 3b: Locations bisa dilipat (`Gtk.Revealer`), berisi Home, folder XDG yang ada, dan mount.
+- [x] 3c: aplikasi dikelompokkan per kategori (Accessories … Universal, Other di akhir,
+      urut alfabet, kategori kosong disembunyikan). Geo.BlankOn dan Debian dibuang,
+      Islamic Software dipertahankan, **YaST ditambahkan** (cocok `X-SuSE-YaST`, diperiksa
+      lebih dulu agar tidak diambil Administration). Mengetik di search beralih ke daftar
+      datar; ikon per kategori; panah ▾/▴ di kanan.
+- [x] 3d: baris Settings membuka `lxappearance` (`obconf` + `lxappearance-obconf` jadi
+      `Requires`; yang terakhir plugin, bukan binary sendiri); placeholder "Type to
+      search..." (perlu `can_focus` + `focus_sink` supaya tidak tertutup fokus otomatis).
+
+**Belum / terbuka**
+- [ ] **Uji bersih** di fresh install Tumbleweed dan Debian 13 (`TESTING.md`). Debian
+      belum pernah di-build sama sekali; nama icon/path logo Debian belum diverifikasi.
+- [ ] Locations: klik Desktop tidak membuka file manager di beberapa setup; folder XDG
+      hanya muncul kalau direktorinya ada. Periksa di instalasi baru.
+- [ ] **Logo distro** (sedang dibahas): usulan membundel SVG logo per distro dipilih lewat
+      `/etc/os-release`, dengan fallback bawaan sendiri. Perlu cek lisensi tiap logo dulu.
+- [ ] `panel-user.vala` (`PanelUser`) kini tanpa pemakai hidup sejak header dihapus;
+      keputusan hapus atau pertahankan menunggu.
+- [ ] `bar_height = 24` di-hardcode di `panel-menu-box.vala`.
+- [ ] String baru belum masuk `po/` (tampil bahasa Inggris dulu).
+- [ ] Pertanyaan terbuka: apakah `picom` masih berfungsi secara visual setelah bevel dihapus.
+- [ ] Known issue lama `Gtk-CRITICAL get_preferred_height` (lihat Milestone 3), non-fatal.
+- [ ] **Tahap 4 (milestone tersendiri)**: tray applet (jaringan, baterai, volume, bluetooth).
+      `PanelTray` baru mendukung XEmbed; aplikasi modern butuh StatusNotifierItem, jadi
+      perlu host SNI dulu, baru numpang `nm-applet`/`blueman-applet`/dst.
+- [ ] Leap: audit paket ulang (`vala`/`gtk3` belum resmi di Leap 16.0/16.1); `osdiff` untuk
+      membandingkan versi paket.
+- [x] ~~Fedora~~ di-drop.
 
 ### ⏳ Milestone 6 — Rilis & Maintenance (Belum mulai)
 
