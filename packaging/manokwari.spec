@@ -49,6 +49,7 @@ Manokwari reborn
 %{_bindir}/manokwari
 %{_bindir}/manokwari-session
 %{_datadir}/xsessions/manokwari.desktop
+%{_datadir}/fonts/manokwari/
 %{_datadir}/locale/id/LC_MESSAGES/%{name}.mo
 %dir %{_datadir}/locale/gay
 %dir %{_datadir}/locale/gay/LC_MESSAGES
