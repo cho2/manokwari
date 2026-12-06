@@ -75,6 +75,8 @@ intltool = find_program('intltool-merge')
 cdata.set_quoted('SESSIONS_PATH', manokwari_session_path)
 cdata.set_quoted('XSESSIONS_PATH', manokwari_xsession_path)
 cdata.set_quoted('BIN_PATH', bindir)
+# Where files/logos/ gets installed; read by src/distro-logo.vala.
+cdata.set_quoted('LOGOS_PATH', join_paths(datadir, meson.project_name(), 'logos'))
 cdata.set_quoted('LOCALEDIR', localedir)
 
 

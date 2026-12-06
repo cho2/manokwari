@@ -2,7 +2,7 @@ Name:           manokwari
 Version:        1.0.0
 Release:        0
 Summary:        Manokwari desktop panel (Reborn fork, work in progress)
-License:        GPL-2.0-only
+License:        GPL-2.0-only AND CC-BY-SA-3.0
 URL:            https://github.com/cho2/manokwari
 Source0:        %{name}-%{version}.tar.xz
 
@@ -50,6 +50,7 @@ Manokwari reborn
 %{_bindir}/manokwari-session
 %{_datadir}/xsessions/manokwari.desktop
 %{_datadir}/fonts/manokwari/
+%{_datadir}/%{name}/
 %{_datadir}/locale/id/LC_MESSAGES/%{name}.mo
 %dir %{_datadir}/locale/gay
 %dir %{_datadir}/locale/gay/LC_MESSAGES

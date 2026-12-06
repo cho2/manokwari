@@ -609,39 +609,10 @@ public class PanelWindowHost : PanelAbstractWindow {
           handleKey(key);
         });
         
-        Gtk.Image? logo_image = null;
-        var icon_theme = IconTheme.get_default ();
-
-        string[] candidate_icon_names = { "distributor-logo", "debian-swirl" };
-        foreach (var name in candidate_icon_names) {
-            if (icon_theme.has_icon (name)) {
-                logo_image = new Image.from_icon_name (name, IconSize.LARGE_TOOLBAR);
-                break;
-            }
-        }
-
-        if (logo_image == null) {
-            string[] candidate_files = {
-                "/usr/share/pixmaps/distribution-logos/square-hicolor.svg",
-            };
-            foreach (var path in candidate_files) {
-                if (FileUtils.test (path, FileTest.EXISTS)) {
-                    try {
-                        var pixbuf = new Gdk.Pixbuf.from_file_at_size (path, height, height);
-                        logo_image = new Image.from_pixbuf (pixbuf);
-                    } catch (Error e) {
-                        stderr.printf ("Unable to load logo from %s: %s\n", path, e.message);
-                    }
-                    break;
-                }
-            }
-        }
-
-        if (logo_image == null) {
-            logo_image = new Image.from_icon_name ("start-here", IconSize.LARGE_TOOLBAR);
-        }
-
-        logo = logo_image;
+        // Which logo to show is decided in src/distro-logo.vala: a logo bundled
+        // with Manokwari for this distro first, then whatever the system
+        // provides, then Manokwari's own generic logo.
+        logo = DistroLogo.create_image (height);
         var event_box = new EventBox();
         event_box.add (logo);
         event_box.show_all ();

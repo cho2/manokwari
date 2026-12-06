@@ -5,4 +5,5 @@ namespace Config
     public const string LOCALEDIR; 
     public const string PKGDATADIR; 
     public const string SYSTEM_PATH;
+    public const string LOGOS_PATH;
 }

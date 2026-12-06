@@ -25,6 +25,7 @@ manokwari_panel_sources = [
     'panel-shell.vala',
     'panel-socket.vala',
     'login1.vala',
+    'distro-logo.vala',
 ]
 
 manokwari_panel_deps = [
