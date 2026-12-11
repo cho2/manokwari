@@ -2,7 +2,7 @@ Name:           manokwari
 Version:        1.0.0
 Release:        0
 Summary:        Manokwari desktop panel (Reborn fork, work in progress)
-License:        GPL-2.0-only AND CC-BY-SA-3.0
+License:        GPL-2.0-only AND CC-BY-SA-3.0 AND CC-BY-SA-4.0
 URL:            https://github.com/cho2/manokwari
 Source0:        %{name}-%{version}.tar.xz
 
